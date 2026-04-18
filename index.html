@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Sinh học 8</title>
+    <style>
+        /* ================= BASE & RESET ================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Nền gradient tươi sáng, hiện đại */
+            background: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
+            background-attachment: fixed;
+            color: #2d3436;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            padding: 35px;
+            width: 100%;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.3s ease;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-danger { color: #d63031; }
+        .text-success { color: #00b894; }
+        .mb-10 { margin-bottom: 10px; }
+        .mb-20 { margin-bottom: 20px; }
+        .mb-30 { margin-bottom: 30px; }
+        .mt-20 { margin-top: 20px; }
+        .mt-10 { margin-top: 10px; }
+        
+        h1 { font-size: 2.2rem; color: #6c5ce7; font-weight: 800; text-shadow: 2px 2px 4px rgba(0,0,0,0.05); }
+        h2 { font-size: 1.8rem; color: #0984e3; font-weight: 700; }
+        p { line-height: 1.6; font-size: 1.1rem; }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: inline-block;
+            text-align: center;
+            border-radius: 50px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .btn-block {
+            display: block;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            box-shadow: 0 6px 15px rgba(108, 92, 231, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5b4bc4 0%, #8c82eb 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-secondary {
+            background: #dfe6e9;
+            color: #2d3436;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .btn-secondary:hover {
+            background: #b2bec3;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #eee;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00cec9 0%, #0984e3 100%);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Quiz UI */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #636e72;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #dfe6e9;
+        }
+        #timer {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3rem;
+            color: white;
+            background: #00cec9;
+            padding: 6px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(0, 206, 201, 0.4);
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes pulseAlert {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(214, 48, 49, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #2d3436;
+            line-height: 1.5;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-item {
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            border-radius: 15px;
+            border: 2px solid #dfe6e9;
+            background-color: #fff;
+            font-size: 1.1rem;
+            color: #2d3436;
+        }
+        .option-item:hover {
+            border-color: #a29bfe;
+            transform: translateX(8px);
+            background-color: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(162, 155, 254, 0.1);
+        }
+        .option-item.selected {
+            background-color: #e0e7ff;
+            border-color: #6c5ce7;
+            color: #3b318a;
+            font-weight: 700;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.2);
+        }
+        .option-label {
+            font-weight: 800;
+            margin-right: 15px;
+            min-width: 30px;
+            color: #6c5ce7;
+            font-size: 1.2rem;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid #f4f6f9;
+        }
+
+        /* Results Screen */
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: #fff;
+            border: 8px solid transparent;
+            background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #00cec9, #0984e3);
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 25px rgba(9, 132, 227, 0.2);
+        }
+        .score-circle .score-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00cec9, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .wrong-list {
+            text-align: left;
+            margin-top: 35px;
+        }
+        .wrong-item {
+            background: #fff;
+            border-left: 6px solid #ff7675;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .wrong-item.correct {
+            border-left: 6px solid #00b894;
+            background: #f1fdf9;
+        }
+        .explanation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #2d3436;
+            border: 1px solid #dfe6e9;
+        }
+
+        /* Custom Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 35px 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .navigation {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .navigation .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- MÀN HÌNH CHÍNH -->
+    <div id="home-screen" class="card text-center">
+        <h1 class="mb-20">Trắc Nghiệm Sinh Học 8</h1>
+        <p class="mb-30">Đề thi gồm 15 câu trắc nghiệm. Thời gian làm bài: 15 phút.</p>
+        
+        <button class="btn btn-primary btn-block" style="font-size: 1.2rem; padding: 15px;" onclick="app.startQuiz()">
+            📝 BẮT ĐẦU LÀM BÀI
+        </button>
+    </div>
+
+    <!-- MÀN HÌNH LÀM BÀI -->
+    <div id="quiz-screen" class="card hidden">
+        <div class="header-info">
+            <div id="progress-text">Câu 1 / 15</div>
+            <div id="timer" class="hidden">15:00</div>
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="mt-20 mb-30">
+            <div id="question-content" class="question-text">Đang tải câu hỏi...</div>
+            <div id="options-container" class="options-list">
+                <!-- Options injected by JS -->
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button id="btn-prev" class="btn btn-secondary" onclick="app.prevQuestion()">Quay lại</button>
+            <button id="btn-next" class="btn btn-primary" onclick="app.nextQuestion()">Tiếp theo</button>
+            <button id="btn-submit" class="btn btn-primary hidden" onclick="app.confirmSubmit()">Nộp bài</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen" class="card hidden">
+        <h2 class="text-center mb-20">KẾT QUẢ BÀI LÀM</h2>
+        
+        <div class="score-circle">
+            <div id="final-score" class="score-number">0</div>
+            <div style="font-weight: bold; color: #555;">Điểm</div>
+        </div>
+        
+        <p class="text-center mb-10" style="font-size: 1.2rem;">
+            Số câu đúng: <strong id="correct-count" class="text-success">0</strong> / 15
+        </p>
+        
+        <div class="text-center mb-30">
+            <button class="btn btn-primary" onclick="app.resetQuiz()">Làm lại bài</button>
+        </div>
+
+        <div id="wrong-answers-container" class="wrong-list">
+            <h3 class="mb-20 text-danger" id="review-title">Chi tiết các câu trả lời sai:</h3>
+            <div id="review-list">
+                <!-- Wrong answers injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Modal -->
+<div id="custom-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <h3 class="mb-10" style="color: #333;">Xác nhận</h3>
+        <p id="modal-text" class="mb-20">Bạn có chắc chắn muốn nộp bài không?</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="app.closeModal()">Hủy</button>
+            <button class="btn btn-primary" id="modal-confirm-btn">Đồng ý</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================= DATA =================
+const rawQuestions = [
+    // 10 Câu gốc
+    {
+        question: "Việc làm nào sau đây góp phần bảo vệ sức khỏe sinh sản vị thành niên?",
+        options: [
+            "Thức khuya thường xuyên, bỏ bữa sáng.",
+            "Giữ vệ sinh cơ thể và xây dựng lối sống lành mạnh.",
+            "Tự ý dùng thuốc khi cơ thể có biểu hiện bất thường.",
+            "Ngại chia sẻ với cha mẹ, thầy cô khi cần hỗ trợ."
+        ],
+        correctAnswer: "Giữ vệ sinh cơ thể và xây dựng lối sống lành mạnh.",
+        explanation: "Giữ vệ sinh và xây dựng lối sống lành mạnh giúp cơ thể phát triển tốt, phòng tránh các bệnh viêm nhiễm ở tuổi vị thành niên."
+    },
+    {
+        question: "Giun đất sống trong đất thuộc môi trường sống nào?",
+        options: [
+            "Môi trường nước.",
+            "Môi trường trên cạn.",
+            "Môi trường trong đất.",
+            "Môi trường sinh vật."
+        ],
+        correctAnswer: "Môi trường trong đất.",
+        explanation: "Giun đất có cấu tạo cơ thể thích nghi với việc đào hang và sinh sống trọn đời trong lòng đất, nên thuộc môi trường trong đất."
+    },
+    {
+        question: "Yếu tố nào sau đây là nhân tố sinh thái hữu sinh ảnh hưởng đến cây lúa?",
+        options: [
+            "Ánh sáng mặt trời.",
+            "Sâu cuốn lá.",
+            "Nhiệt độ không khí.",
+            "Độ ẩm đất."
+        ],
+        correctAnswer: "Sâu cuốn lá.",
+        explanation: "Sâu cuốn lá là một sinh vật sống tác động đến cây lúa, do đó nó là nhân tố sinh thái hữu sinh (các đáp án còn lại là vô sinh)."
+    },
+    {
+        question: "Giới hạn sinh thái của một loài là",
+        options: [
+            "khoảng xác định của một nhân tố sinh thái mà trong đó loài có thể tồn tại và phát triển.",
+            "khoảng không gian sinh vật sinh sống.",
+            "số lượng cá thể lớn nhất của loài trong tự nhiên.",
+            "mức sinh sản cao nhất của loài."
+        ],
+        correctAnswer: "khoảng xác định của một nhân tố sinh thái mà trong đó loài có thể tồn tại và phát triển.",
+        explanation: "Mỗi loài sinh vật chỉ có thể tồn tại và phát triển trong một giới hạn nhất định của từng nhân tố sinh thái, gọi là giới hạn sinh thái."
+    },
+    {
+        question: "Tập hợp nào sau đây là quần thể sinh vật?",
+        options: [
+            "Cá chép, cá rô phi và tôm cùng sống trong một ao.",
+            "Cỏ, sâu và chim cùng sống trong một đồng cỏ.",
+            "Tất cả các cây trong một khu rừng.",
+            "Các con chim sẻ cùng sống trong một khu vườn."
+        ],
+        correctAnswer: "Các con chim sẻ cùng sống trong một khu vườn.",
+        explanation: "Quần thể phải gồm các cá thể cùng một loài (chim sẻ), sống trong cùng một không gian và thời gian."
+    },
+    {
+        question: "Đặc trưng nào của quần thể phản ánh số lượng cá thể trên một đơn vị diện tích hoặc thể tích?",
+        options: [
+            "Tỉ lệ giới tính.",
+            "Kiểu phân bố cá thể.",
+            "Mật độ cá thể.",
+            "Thành phần nhóm tuổi."
+        ],
+        correctAnswer: "Mật độ cá thể.",
+        explanation: "Mật độ cá thể là số lượng (hoặc khối lượng) sinh vật có trên một đơn vị diện tích hoặc thể tích môi trường."
+    },
+    {
+        question: "Quần xã sinh vật là",
+        options: [
+            "tập hợp các cá thể cùng loài sống trong một khoảng không gian xác định.",
+            "tập hợp nhiều quần thể thuộc các loài khác nhau cùng sống trong một khu vực xác định.",
+            "tập hợp các nhân tố vô sinh của môi trường.",
+            "nơi ở của sinh vật."
+        ],
+        correctAnswer: "tập hợp nhiều quần thể thuộc các loài khác nhau cùng sống trong một khu vực xác định.",
+        explanation: "Quần xã là cấp độ tổ chức cao hơn quần thể, bao gồm nhiều loài sinh vật khác nhau cùng chung sống trong một không gian."
+    },
+    {
+        question: "Trong một đồng cỏ, cỏ chiếm số lượng lớn nhất và là nguồn thức ăn của nhiều loài động vật. Cỏ trong trường hợp này là",
+        options: [
+            "loài đặc trưng.",
+            "nhân tố hữu sinh.",
+            "loài ưu thế.",
+            "quần thể sinh vật."
+        ],
+        correctAnswer: "loài ưu thế.",
+        explanation: "Loài ưu thế là loài đóng vai trò quan trọng, có số lượng cá thể nhiều, sinh khối lớn, quyết định chiều hướng phát triển của quần xã."
+    },
+    {
+        question: "Ở rừng thông Đà Lạt, cây thông được xem là",
+        options: [
+            "loài ưu thế.",
+            "nhân tố vô sinh.",
+            "loài đặc trưng.",
+            "quần thể sinh vật."
+        ],
+        correctAnswer: "loài đặc trưng.",
+        explanation: "Cây thông là loài tiêu biểu nhất, đặc trưng nhất cho cảnh quan sinh thái ở khu vực này nên được gọi là loài đặc trưng."
+    },
+    {
+        question: "Biện pháp nào sau đây góp phần bảo vệ đa dạng sinh học trong quần xã?",
+        options: [
+            "Chặt phá rừng bừa bãi.",
+            "Săn bắt động vật vào mùa sinh sản.",
+            "Đốt rừng làm nương rẫy.",
+            "Xây dựng khu bảo tồn và trồng phục hồi rừng."
+        ],
+        correctAnswer: "Xây dựng khu bảo tồn và trồng phục hồi rừng.",
+        explanation: "Xây dựng khu bảo tồn và trồng rừng giúp tái tạo môi trường sống, bảo vệ các loài động thực vật khỏi nguy cơ tuyệt chủng."
+    },
+    // 10 Câu mới phát triển từ phần tự luận
+    {
+        question: "Định nghĩa nào sau đây mô tả đầy đủ nhất về quần thể sinh vật?",
+        options: [
+            "Là tập hợp các cá thể khác loài cùng sống trong một khu vực.",
+            "Là tập hợp các cá thể cùng loài, sinh sống trong một khoảng không gian và thời gian xác định, có khả năng sinh sản.",
+            "Là tập hợp các nhân tố vô sinh và hữu sinh tác động lên sinh vật.",
+            "Là tập hợp các loài động vật và thực vật sống trong cùng một hệ sinh thái."
+        ],
+        correctAnswer: "Là tập hợp các cá thể cùng loài, sinh sống trong một khoảng không gian và thời gian xác định, có khả năng sinh sản.",
+        explanation: "Quần thể cần thỏa mãn 3 điều kiện: cùng loài, cùng không gian/thời gian và có khả năng sinh sản tạo thế hệ mới."
+    },
+    {
+        question: "Bốn đặc trưng cơ bản của quần thể sinh vật bao gồm:",
+        options: [
+            "Tỉ lệ giới tính, thành phần nhóm tuổi, sự phân bố cá thể, mật độ cá thể.",
+            "Tỉ lệ sinh sản, tỉ lệ tử vong, loài ưu thế, loài đặc trưng.",
+            "Mật độ cá thể, độ đa dạng, loài ưu thế, sức mang của môi trường.",
+            "Tỉ lệ giới tính, thành phần nhóm tuổi, loài đặc trưng, độ phong phú."
+        ],
+        correctAnswer: "Tỉ lệ giới tính, thành phần nhóm tuổi, sự phân bố cá thể, mật độ cá thể.",
+        explanation: "Đây là 4 đặc trưng sinh thái cơ bản giúp phân biệt quần thể này với quần thể khác."
+    },
+    {
+        question: "Một khu rừng có cây gỗ, cây bụi, nấm, chim, sóc, sâu và vi sinh vật cùng sinh sống. Đây là ví dụ về:",
+        options: [
+            "Quần thể sinh vật.",
+            "Quần xã sinh vật.",
+            "Hệ sinh thái.",
+            "Nhóm sinh vật cùng loài."
+        ],
+        correctAnswer: "Quần xã sinh vật.",
+        explanation: "Tập hợp này gồm nhiều loài khác nhau (cây, nấm, chim, sâu...) cùng sống trong một không gian nên là một quần xã sinh vật."
+    },
+    {
+        question: "Một đàn nai sống trong khu bảo tồn thiên nhiên là ví dụ về:",
+        options: [
+            "Quần xã sinh vật.",
+            "Quần thể sinh vật.",
+            "Hệ sinh thái.",
+            "Quần tụ sinh vật."
+        ],
+        correctAnswer: "Quần thể sinh vật.",
+        explanation: "Đàn nai gồm các cá thể cùng một loài, sống trong một khu vực xác định nên tạo thành một quần thể."
+    },
+    {
+        question: "Trong một hồ nước, tảo có số lượng rất lớn và là nguồn thức ăn của nhiều loài sinh vật khác. Trong quần xã này, tảo được gọi là:",
+        options: [
+            "Loài đặc trưng.",
+            "Loài ngẫu nhiên.",
+            "Loài ưu thế.",
+            "Loài hiếm."
+        ],
+        correctAnswer: "Loài ưu thế.",
+        explanation: "Sinh vật có số lượng lớn và giữ vai trò quan trọng, ảnh hưởng lớn đến các loài khác trong quần xã được gọi là loài ưu thế."
+    }
+];
+
+// ================= APP LOGIC =================
+const app = {
+    questions: [],
+    currentQIndex: 0,
+    userAnswers: [],
+    timer: null,
+    timeLeft: 900, // 15 phút = 900 giây
+    confirmAction: null,
+
+    // Utility: Thuật toán Fisher-Yates để trộn mảng
+    shuffleArray: function(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex != 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    },
+
+    startQuiz: function() {
+        // Setup Theme
+        document.body.className = ''; // reset
+        document.body.classList.add('theme-test');
+
+        // Chuẩn bị dữ liệu (Copy và xáo trộn)
+        let copiedData = JSON.parse(JSON.stringify(rawQuestions));
+        this.questions = this.shuffleArray(copiedData).map(q => {
+            q.shuffledOptions = this.shuffleArray([...q.options]);
+            return q;
+        });
+
+        this.currentQIndex = 0;
+        this.userAnswers = new Array(15).fill(null);
+        
+        // UI Transition
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+
+        // Setup Mode Specifics
+        this.timeLeft = 900;
+        document.getElementById('timer').classList.remove('hidden');
+        this.startTimer();
+
+        this.renderQuestion();
+    },
+
+    renderQuestion: function() {
+        const q = this.questions[this.currentQIndex];
+        
+        // Update Progress UI
+        document.getElementById('progress-text').innerText = `Câu ${this.currentQIndex + 1} / 15`;
+        const percent = ((this.currentQIndex + 1) / 15) * 100;
+        document.getElementById('progress-bar').style.width = percent + '%';
+
+        // Render Question
+        document.getElementById('question-content').innerText = `Câu ${this.currentQIndex + 1}: ${q.question}`;
+        
+        // Render Options
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        const labels = ['A', 'B', 'C', 'D'];
+
+        q.shuffledOptions.forEach((optText, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option-item';
+            if (this.userAnswers[this.currentQIndex] === optText) {
+                div.classList.add('selected');
+            }
+            div.onclick = () => this.selectOption(optText);
+            
+            div.innerHTML = `
+                <div class="option-label">${labels[idx]}.</div>
+                <div class="option-text">${optText}</div>
+            `;
+            optionsContainer.appendChild(div);
+        });
+
+        // Update Buttons
+        document.getElementById('btn-prev').disabled = (this.currentQIndex === 0);
+        
+        if (this.currentQIndex === 14) {
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+        } else {
+            document.getElementById('btn-next').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.add('hidden');
+        }
+    },
+
+    selectOption: function(optionText) {
+        this.userAnswers[this.currentQIndex] = optionText;
+        this.renderQuestion(); // Re-render to show selected state
+    },
+
+    nextQuestion: function() {
+        if (this.currentQIndex < 14) {
+            this.currentQIndex++;
+            this.renderQuestion();
+        }
+    },
+
+    prevQuestion: function() {
+        if (this.currentQIndex > 0) {
+            this.currentQIndex--;
+            this.renderQuestion();
+        }
+    },
+
+    startTimer: function() {
+        this.updateTimerDisplay();
+        this.timer = setInterval(() => {
+            this.timeLeft--;
+            this.updateTimerDisplay();
+            
+            if (this.timeLeft <= 0) {
+                clearInterval(this.timer);
+                this.calculateResults();
+            }
+        }, 1000);
+    },
+
+    updateTimerDisplay: function() {
+        const m = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
+        const s = (this.timeLeft % 60).toString().padStart(2, '0');
+        const timerEl = document.getElementById('timer');
+        timerEl.innerText = `${m}:${s}`;
+        
+        if (this.timeLeft <= 180) { // Dưới 3 phút thì chuyển sang cảnh báo đỏ nhấp nháy
+            timerEl.style.backgroundColor = '#d63031';
+            timerEl.style.boxShadow = '0 4px 15px rgba(214, 48, 49, 0.5)';
+            timerEl.style.animation = 'pulseAlert 1s infinite';
+        } else {
+            timerEl.style.backgroundColor = '#00cec9';
+            timerEl.style.boxShadow = '0 4px 10px rgba(0, 206, 201, 0.4)';
+            timerEl.style.animation = 'none';
+        }
+    },
+
+    confirmSubmit: function() {
+        // Kiểm tra xem đã làm hết chưa
+        const unanswered = this.userAnswers.filter(ans => ans === null).length;
+        let msg = "Bạn có chắc chắn muốn nộp bài?";
+        if (unanswered > 0) {
+            msg = `Bạn còn ${unanswered} câu chưa làm. Bạn vẫn muốn nộp bài?`;
+        }
+        
+        document.getElementById('modal-text').innerText = msg;
+        document.getElementById('custom-modal').classList.remove('hidden');
+        
+        this.confirmAction = () => {
+            this.closeModal();
+            this.calculateResults();
+        };
+        
+        document.getElementById('modal-confirm-btn').onclick = this.confirmAction;
+    },
+
+    closeModal: function() {
+        document.getElementById('custom-modal').classList.add('hidden');
+    },
+
+    calculateResults: function() {
+        if (this.timer) clearInterval(this.timer);
+
+        let correctCount = 0;
+        let wrongHTML = '';
+
+        this.questions.forEach((q, idx) => {
+            const uAns = this.userAnswers[idx];
+            const isCorrect = (uAns === q.correctAnswer);
+            
+            if (isCorrect) {
+                correctCount++;
+            } else {
+                let userDisplay = uAns ? uAns : "<em>Chưa trả lời</em>";
+                wrongHTML += `
+                    <div class="wrong-item">
+                        <p><strong>Câu ${idx + 1}: ${q.question}</strong></p>
+                        <p class="text-danger mt-10">❌ Bạn chọn: ${userDisplay}</p>
+                        <p class="text-success mt-10">✅ Đáp án đúng: ${q.correctAnswer}</p>
+                        <div class="explanation"><strong>Giải thích:</strong> ${q.explanation}</div>
+                    </div>
+                `;
+            }
+        });
+
+        // Nếu đúng tất cả
+        if (correctCount === 15) {
+            wrongHTML = `<div class="wrong-item correct text-center">
+                            <h3 class="text-success">🎉 Tuyệt vời! Bạn đã trả lời đúng tất cả các câu hỏi!</h3>
+                         </div>`;
+            document.getElementById('review-title').classList.add('hidden');
+        } else {
+            document.getElementById('review-title').classList.remove('hidden');
+        }
+
+        const score = ((correctCount / 15) * 10).toFixed(1);
+        
+        // Cập nhật UI kết quả
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('correct-count').innerText = correctCount;
+        document.getElementById('review-list').innerHTML = wrongHTML;
+
+        // Chuyển màn hình
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        // Đưa màn hình lên đầu
+        window.scrollTo(0,0);
+    },
+
+    resetQuiz: function() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+        document.body.className = ''; // Reset theme
+    }
+};
+</script>
+
+</body>
+</html>
